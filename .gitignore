@@ -26,3 +26,6 @@ yarn-error.log*
 /dist
 dist
 dist/sw.js
+
+# Firebase deploy cache
+.firebase/
