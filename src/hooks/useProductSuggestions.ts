@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { searchProductByName } from '../utils/openfoodfacts'
+import { searchProductByName, classifyProduct, getProductName } from '../utils/openfoodfacts'
 
 interface ProductSuggestion {
   name: string
@@ -38,36 +38,13 @@ export const useProductSuggestions = (query: string, enabled: boolean = true) =>
         // Transform to our format
         const transformed: ProductSuggestion[] = products
           .slice(0, 5) // Max 5 suggestions
-          .map((product: any) => {
-            const categories = product.categories?.toLowerCase() || ''
-            let emoji = '📦'
-            let categoryId = '8'
-
-            // Smart category detection
-            if (categories.includes('milch') || categories.includes('milk') || categories.includes('dairy')) {
-              emoji = '🥛'
-              categoryId = '3'
-            } else if (categories.includes('brot') || categories.includes('bread') || categories.includes('bakery')) {
-              emoji = '🍞'
-              categoryId = '4'
-            } else if (categories.includes('obst') || categories.includes('fruit') || categories.includes('gemüse') || categories.includes('vegetable')) {
-              emoji = '🥬'
-              categoryId = '1'
-            } else if (categories.includes('fleisch') || categories.includes('meat') || categories.includes('wurst')) {
-              emoji = '🥩'
-              categoryId = '2'
-            } else if (categories.includes('getränk') || categories.includes('beverage') || categories.includes('drink')) {
-              emoji = '🥤'
-              categoryId = '5'
-            } else if (categories.includes('snack') || categories.includes('süßigkeit') || categories.includes('candy') || categories.includes('chocolate')) {
-              emoji = '🍫'
-              categoryId = '6'
-            }
+          .map((product) => {
+            const { category, emoji } = classifyProduct(product)
 
             return {
-              name: product.product_name || product.product_name_de || 'Unbekannt',
+              name: getProductName(product) || 'Unbekannt',
               brand: product.brands?.split(',')[0]?.trim(),
-              category: categoryId,
+              category,
               emoji,
               imageUrl: product.image_url || product.image_small_url,
               barcode: product.code,

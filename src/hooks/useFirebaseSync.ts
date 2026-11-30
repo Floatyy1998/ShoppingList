@@ -3,6 +3,7 @@ import { ref, onValue, set, push, remove, update } from 'firebase/database'
 import { database } from '../lib/firebase'
 import { useStore } from '../store/useStore'
 import type { ShoppingItem } from '../types'
+import { withDetectedVisuals } from '../utils/categories'
 
 export const useFirebaseSync = (userId: string | null) => {
   const { setItems, setIsLoading } = useStore()
@@ -19,10 +20,14 @@ export const useFirebaseSync = (userId: string | null) => {
     const unsubscribe = onValue(itemsRef, (snapshot) => {
       const data = snapshot.val()
       if (data) {
-        const itemsArray: ShoppingItem[] = Object.entries(data).map(([id, item]: [string, any]) => ({
-          id,
-          ...item,
-        }))
+        // Kategorie und Emoji werden immer frisch aus dem Namen abgeleitet. So stimmen sie
+        // auch bei alten Einträgen und nach dem Umbenennen, ohne die Datenbank umzuschreiben.
+        const itemsArray: ShoppingItem[] = Object.entries(data).map(([id, item]: [string, any]) =>
+          withDetectedVisuals({
+            id,
+            ...item,
+          })
+        )
         setItems(itemsArray)
       } else {
         setItems([])

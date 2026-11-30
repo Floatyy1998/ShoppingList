@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { User, ShoppingItem, Category, ViewMode, SortMode, ThemeMode, PurchaseHistory } from '../types'
+import { DEFAULT_CATEGORIES } from '../utils/categories'
 
 interface AppState {
   // Auth
@@ -137,16 +138,7 @@ export const useStore = create<AppState>()(
         }),
 
       // Categories
-      categories: [
-        { id: '1', name: 'Obst & Gemüse', emoji: '🥬', color: '#10b981' },
-        { id: '2', name: 'Fleisch & Fisch', emoji: '🥩', color: '#ef4444' },
-        { id: '3', name: 'Milchprodukte', emoji: '🥛', color: '#3b82f6' },
-        { id: '4', name: 'Backwaren', emoji: '🍞', color: '#f59e0b' },
-        { id: '5', name: 'Getränke', emoji: '🥤', color: '#8b5cf6' },
-        { id: '6', name: 'Snacks', emoji: '🍿', color: '#ec4899' },
-        { id: '7', name: 'Haushalt', emoji: '🧹', color: '#06b6d4' },
-        { id: '8', name: 'Sonstiges', emoji: '📦', color: '#64748b' },
-      ],
+      categories: DEFAULT_CATEGORIES,
       setCategories: (categories) => set({ categories }),
 
       // UI State
@@ -165,11 +157,18 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'shopping-list-storage',
+      version: 1,
+      // v1: Die Kategorien sind fest im Code definiert und werden nicht mehr gespeichert –
+      // sonst würde eine alte, gespeicherte Liste neue Kategorien verdecken.
+      migrate: (persisted) => {
+        const state = { ...(persisted as Record<string, unknown>) }
+        delete state.categories
+        return state
+      },
       partialize: (state) => ({
         viewMode: state.viewMode,
         sortMode: state.sortMode,
         themeMode: state.themeMode,
-        categories: state.categories,
         purchaseHistory: state.purchaseHistory,
       }),
     }
