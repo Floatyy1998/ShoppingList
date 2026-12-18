@@ -131,7 +131,7 @@ export const ShoppingItem = forwardRef<HTMLDivElement, Props>(
         {/* Main Content */}
         <div
           className={`group relative bg-white dark:bg-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all overflow-hidden z-10 ${
-            showKonradBadge ? 'ring-2 ring-teal-400/60 dark:ring-teal-500/50' : ''
+            showKonradBadge ? 'border-2 border-teal-400/60 dark:border-teal-500/50' : 'border-2 border-transparent'
           }`}
         >
           {/* Category Color Bar */}
