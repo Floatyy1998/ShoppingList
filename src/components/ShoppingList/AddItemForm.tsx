@@ -165,20 +165,19 @@ export const AddItemForm = () => {
               <div className="flex items-center gap-3 flex-wrap">
                 {/* Geteiltes Konto: Für wen ist der Eintrag? */}
                 {isSharedHousehold && (
-                  <motion.button
+                  <button
                     type="button"
-                    whileTap={{ scale: 0.95 }}
                     onClick={() => setForKonrad((v) => !v)}
                     aria-pressed={forKonrad}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border-2 transition-colors ${
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs transition-colors ${
                       forKonrad
-                        ? 'bg-teal-500 border-teal-500 text-white shadow-md shadow-teal-500/30'
-                        : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-500 dark:text-gray-300'
+                        ? 'bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300'
+                        : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'
                     }`}
                   >
-                    <UserRound className="w-4 h-4" />
+                    <UserRound className="w-3 h-3" />
                     Für Konrad
-                  </motion.button>
+                  </button>
                 )}
 
                 {/* Smart Suggestion Hint */}
