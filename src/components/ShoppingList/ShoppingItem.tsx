@@ -1,11 +1,12 @@
 import { motion, PanInfo, useMotionValue, useTransform, animate } from 'framer-motion';
-import { Check, Edit2, ShoppingCart, X } from 'lucide-react';
+import { Check, Edit2, ShoppingCart, UserRound, X } from 'lucide-react';
 import { forwardRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useFirebaseSync } from '../../hooks/useFirebaseSync';
 import { useStore } from '../../store/useStore';
 import type { ShoppingItem as ShoppingItemType } from '../../types';
 import { hapticFeedback } from '../../utils/haptics';
+import { isSharedHouseholdAccount } from '../../utils/household';
 
 interface Props {
   item: ShoppingItemType;
@@ -22,7 +23,10 @@ export const ShoppingItem = forwardRef<HTMLDivElement, Props>(
     const [editDescription, setEditDescription] = useState(
       item.description || ''
     );
+    const [editForKonrad, setEditForKonrad] = useState(!!item.forKonrad);
     const [isDragging, setIsDragging] = useState(false);
+    const isSharedHousehold = isSharedHouseholdAccount(user?.email);
+    const showKonradBadge = isSharedHousehold && !!item.forKonrad;
 
     const x = useMotionValue(0);
     const opacity = useTransform(x, [-200, 0, 200], [0.5, 1, 0.5]);
@@ -75,6 +79,7 @@ export const ShoppingItem = forwardRef<HTMLDivElement, Props>(
         updateItemInFirebase(item.id, {
           name: editName.trim(),
           description: editDescription.trim(),
+          ...(isSharedHousehold && { forKonrad: editForKonrad }),
         });
         setIsEditing(false);
         hapticFeedback.medium();
@@ -84,6 +89,7 @@ export const ShoppingItem = forwardRef<HTMLDivElement, Props>(
     const handleCancelEdit = () => {
       setEditName(item.name);
       setEditDescription(item.description || '');
+      setEditForKonrad(!!item.forKonrad);
       setIsEditing(false);
     };
 
@@ -124,7 +130,9 @@ export const ShoppingItem = forwardRef<HTMLDivElement, Props>(
 
         {/* Main Content */}
         <div
-          className={`group relative bg-white dark:bg-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all overflow-hidden z-10`}
+          className={`group relative bg-white dark:bg-slate-800 rounded-2xl shadow-sm hover:shadow-md transition-all overflow-hidden z-10 ${
+            showKonradBadge ? 'ring-2 ring-teal-400/60 dark:ring-teal-500/50' : ''
+          }`}
         >
           {/* Category Color Bar */}
           {category && (
@@ -154,6 +162,21 @@ export const ShoppingItem = forwardRef<HTMLDivElement, Props>(
                   autoCapitalize='sentences'
                 />
                 <div className='flex gap-2 justify-end'>
+                  {isSharedHousehold && (
+                    <button
+                      type='button'
+                      onClick={() => setEditForKonrad((v) => !v)}
+                      aria-pressed={editForKonrad}
+                      className={`mr-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                        editForKonrad
+                          ? 'bg-teal-500 text-white'
+                          : 'bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-gray-300'
+                      }`}
+                    >
+                      <UserRound className='w-4 h-4' />
+                      Für Konrad
+                    </button>
+                  )}
                   <button
                     onClick={handleCancelEdit}
                     className='px-3 py-1.5 bg-gray-100 dark:bg-slate-700 hover:bg-gray-200 dark:hover:bg-slate-600 rounded-lg transition-colors'
@@ -182,6 +205,12 @@ export const ShoppingItem = forwardRef<HTMLDivElement, Props>(
                         {item.name}
                       </h3>
                       <div className='flex items-center gap-2 mt-0.5'>
+                        {showKonradBadge && (
+                          <span className='flex items-center gap-1 text-xs px-1.5 py-0.5 rounded-md font-semibold flex-shrink-0 bg-teal-500 text-white'>
+                            <UserRound className='w-3 h-3' />
+                            Konrad
+                          </span>
+                        )}
                         {item.brand && (
                           <span className='text-xs text-gray-500 dark:text-gray-400 truncate'>
                             {item.brand}
@@ -212,7 +241,10 @@ export const ShoppingItem = forwardRef<HTMLDivElement, Props>(
                 <div className='flex items-center gap-1'>
                   <motion.button
                     whileTap={{ scale: 0.9 }}
-                    onClick={() => setIsEditing(true)}
+                    onClick={() => {
+                      setEditForKonrad(!!item.forKonrad);
+                      setIsEditing(true);
+                    }}
                     className='p-2 rounded-lg text-gray-400 hover:text-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors'
                   >
                     <Edit2 className='w-4 h-4' />

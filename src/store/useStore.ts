@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import type { User, ShoppingItem, Category, ViewMode, SortMode, ThemeMode, PurchaseHistory } from '../types'
+import type { User, ShoppingItem, Category, ViewMode, SortMode, ThemeMode, PurchaseHistory, OwnerFilter } from '../types'
 import { DEFAULT_CATEGORIES } from '../utils/categories'
 
 interface AppState {
@@ -34,6 +34,12 @@ interface AppState {
   setThemeMode: (mode: ThemeMode) => void
   searchQuery: string
   setSearchQuery: (query: string) => void
+
+  // Geteiltes Haushaltskonto: gehört dieses Gerät Konrad? (wird pro Gerät gespeichert)
+  isKonradDevice: boolean
+  setIsKonradDevice: (value: boolean) => void
+  ownerFilter: OwnerFilter
+  setOwnerFilter: (filter: OwnerFilter) => void
 
   // Loading states
   isLoading: boolean
@@ -150,6 +156,10 @@ export const useStore = create<AppState>()(
       setThemeMode: (mode) => set({ themeMode: mode }),
       searchQuery: '',
       setSearchQuery: (query) => set({ searchQuery: query }),
+      isKonradDevice: false,
+      setIsKonradDevice: (value) => set({ isKonradDevice: value }),
+      ownerFilter: 'all',
+      setOwnerFilter: (filter) => set({ ownerFilter: filter }),
 
       // Loading
       isLoading: false,
@@ -170,6 +180,8 @@ export const useStore = create<AppState>()(
         sortMode: state.sortMode,
         themeMode: state.themeMode,
         purchaseHistory: state.purchaseHistory,
+        isKonradDevice: state.isKonradDevice,
+        ownerFilter: state.ownerFilter,
       }),
     }
   )

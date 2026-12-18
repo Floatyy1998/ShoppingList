@@ -1,23 +1,31 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Plus, Sparkles, ScanLine } from 'lucide-react'
+import { Plus, Sparkles, ScanLine, UserRound } from 'lucide-react'
 import { useStore } from '../../store/useStore'
 import { useFirebaseSync } from '../../hooks/useFirebaseSync'
 import { suggestCategory, getEmojiForItem } from '../../utils/categories'
 import { parseVoiceInput } from '../../utils/parseVoiceInput'
 import { BarcodeScanner } from '../Scanner/BarcodeScanner'
 import { VoiceInput } from '../VoiceInput/VoiceInput'
+import { isSharedHouseholdAccount } from '../../utils/household'
 import type { ShoppingItem } from '../../types'
 
 export const AddItemForm = () => {
-  const { user, categories } = useStore()
+  const { user, categories, isKonradDevice } = useStore()
+  const isSharedHousehold = isSharedHouseholdAccount(user?.email)
+  // Auf Konrads Handy ist „Für Konrad“ vorausgewählt, lässt sich aber pro Eintrag umschalten
+  const [forKonrad, setForKonrad] = useState(isKonradDevice)
   const { addItemToFirebase } = useFirebaseSync(user?.uid || null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [isExpanded, setIsExpanded] = useState(false)
   const [isScannerOpen, setIsScannerOpen] = useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    setForKonrad(isKonradDevice)
+  }, [isKonradDevice])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -40,6 +48,7 @@ export const AddItemForm = () => {
       emoji,
       createdAt: Date.now(),
       updatedAt: Date.now(),
+      ...(isSharedHousehold && { forKonrad }),
       ...extra,
     }
 
@@ -152,18 +161,40 @@ export const AddItemForm = () => {
               )}
             </AnimatePresence>
 
-            {/* Smart Suggestion Hint */}
-            {name && suggestCategory(name) && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400"
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>
-                  Wird zu "{categories.find(c => c.id === suggestCategory(name))?.name}" hinzugefügt
-                </span>
-              </motion.div>
+            {(isSharedHousehold || (name && suggestCategory(name))) && (
+              <div className="flex items-center gap-3 flex-wrap">
+                {/* Geteiltes Konto: Für wen ist der Eintrag? */}
+                {isSharedHousehold && (
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => setForKonrad((v) => !v)}
+                    aria-pressed={forKonrad}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-medium border-2 transition-colors ${
+                      forKonrad
+                        ? 'bg-teal-500 border-teal-500 text-white shadow-md shadow-teal-500/30'
+                        : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-500 dark:text-gray-300'
+                    }`}
+                  >
+                    <UserRound className="w-4 h-4" />
+                    Für Konrad
+                  </motion.button>
+                )}
+
+                {/* Smart Suggestion Hint */}
+                {name && suggestCategory(name) && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-center gap-2 text-sm text-indigo-600 dark:text-indigo-400"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>
+                      Wird zu "{categories.find(c => c.id === suggestCategory(name))?.name}" hinzugefügt
+                    </span>
+                  </motion.div>
+                )}
+              </div>
             )}
           </form>
         </div>

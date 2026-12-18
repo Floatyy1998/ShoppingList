@@ -1,13 +1,27 @@
 import { motion } from 'framer-motion'
-import { LogOut, Moon, Sun, Trash2 } from 'lucide-react'
+import { LogOut, Moon, Smartphone, Sun, Trash2 } from 'lucide-react'
 import { signOut } from 'firebase/auth'
+import toast from 'react-hot-toast'
 import { auth } from '../../lib/firebase'
 import { useStore } from '../../store/useStore'
 import { useFirebaseSync } from '../../hooks/useFirebaseSync'
+import { isSharedHouseholdAccount } from '../../utils/household'
 
 export const ShoppingListHeader = () => {
-  const { user, themeMode, setThemeMode } = useStore()
+  const { user, themeMode, setThemeMode, isKonradDevice, setIsKonradDevice } = useStore()
   const { clearCompletedInFirebase } = useFirebaseSync(user?.uid || null)
+  const isSharedHousehold = isSharedHouseholdAccount(user?.email)
+
+  const toggleKonradDevice = () => {
+    const next = !isKonradDevice
+    setIsKonradDevice(next)
+    toast.success(
+      next
+        ? 'Konrads Handy: Neues wird als „Für Konrad“ markiert'
+        : 'Nicht mehr Konrads Handy',
+      { icon: '📱' }
+    )
+  }
 
   const handleLogout = async () => {
     await signOut(auth)
@@ -48,6 +62,23 @@ export const ShoppingListHeader = () => {
                 title={`${completedCount} erledigte löschen`}
               >
                 <Trash2 className="w-5 h-5" />
+              </motion.button>
+            )}
+
+            {/* Geteiltes Konto: Ist das hier Konrads Handy? */}
+            {isSharedHousehold && (
+              <motion.button
+                whileTap={{ scale: 0.95 }}
+                onClick={toggleKonradDevice}
+                title={isKonradDevice ? 'Das ist Konrads Handy' : 'Als Konrads Handy merken'}
+                className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  isKonradDevice
+                    ? 'bg-teal-100 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300'
+                    : 'bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-slate-600'
+                }`}
+              >
+                <Smartphone className="w-5 h-5" />
+                {isKonradDevice && <span>Konrad</span>}
               </motion.button>
             )}
 

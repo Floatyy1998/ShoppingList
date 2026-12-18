@@ -10,6 +10,7 @@ export interface ShoppingItem {
   barcode?: string
   imageUrl?: string
   brand?: string
+  forKonrad?: boolean // nur beim geteilten Haushaltskonto genutzt
   createdAt: number
   updatedAt: number
 }
@@ -40,3 +41,4 @@ export interface User {
 export type ViewMode = 'all' | 'favorites' | 'active' | 'completed'
 export type SortMode = 'alphabetical' | 'recent' | 'category' | 'frequency'
 export type ThemeMode = 'light' | 'dark' | 'auto'
+export type OwnerFilter = 'all' | 'konrad' | 'others'
